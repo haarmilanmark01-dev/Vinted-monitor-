@@ -9,9 +9,18 @@ headers = {
     "User-Agent": "Mozilla/5.0"
 }
 
+# Lekérjük a Vinted JSON adatokat
 r = requests.get(URL, headers=headers)
+data = r.json()
 
-if r.status_code == 200:
-    requests.post(WEBHOOK, json={
-        "content": "🔎 A Vinted monitor lefutott."
-    })
+# Végigmegyünk az összes hirdetésen
+for item in data.get("items", []):
+    title = item.get("title", "N/A")
+    price = item.get("price", {}).get("amount", "N/A")
+    currency = item.get("price", {}).get("currency", "HUF")
+    link = item.get("url")
+    photo = item.get("photos", [{}])[0].get("url_fullxfull", "")
+
+    content = f"🆕 **{title}**\n💰 {price} {currency}\n🔗 {link}\n{photo}"
+
+    requests.post(WEBHOOK, json={"content": content})
